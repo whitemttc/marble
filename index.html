@@ -2,12 +2,10 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>내 구슬 통장</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏦</text></svg>">
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Supabase JS -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <style>
@@ -47,7 +45,7 @@
             100% { transform: translateY(-110vh) rotate(-5deg); opacity: 0; }
         }
 
-        /* 알림창 애니메이션 */
+        /* 알림창 애니메이션 (모바일 중앙 정렬 강화) */
         .toast-enter {
             animation: slideDown 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
         }
@@ -66,7 +64,7 @@
 </head>
 <body class="bg-gray-100 p-4 font-sans relative overflow-x-hidden">
 
-    <div id="toast-container" class="fixed top-5 left-1/2 transform -translate-x-1/2 z-50 w-[90%] max-w-sm flex flex-col gap-2"></div>
+    <div id="toast-container" class="fixed top-5 left-1/2 transform -translate-x-1/2 z-50 w-[90%] max-w-sm flex flex-col items-center justify-center gap-2 pointer-events-none"></div>
 
     <div class="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden md:max-w-2xl p-6 relative z-10 mt-10">
         <div id="loading" class="text-center text-gray-500 py-10">통장 정보를 불러오는 중...</div>
@@ -74,7 +72,6 @@
         <div id="content" class="hidden">
             <h1 id="title" class="text-2xl font-bold text-center mb-6 text-indigo-600"></h1>
             
-            <!-- 잔고 표시 카드 -->
             <div class="flex justify-around bg-indigo-50 p-4 rounded-lg mb-6 shadow-inner">
                 <div class="text-center">
                     <p class="text-sm text-gray-500 font-semibold">하얀색 구슬 ⚪</p>
@@ -86,7 +83,6 @@
                 </div>
             </div>
 
-            <!-- 거래 내역 -->
             <h2 class="text-xl font-bold mb-4 text-gray-700 flex items-center">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
                 입출금 내역
@@ -101,8 +97,7 @@
                         </tr>
                     </thead>
                     <tbody id="history_list" class="divide-y divide-gray-100">
-                        <!-- 내역 삽입 -->
-                    </tbody>
+                        </tbody>
                 </table>
             </div>
         </div>
@@ -113,149 +108,146 @@
     </div>
 
     <script>
-        // *** 여기에 본인의 Supabase 정보를 입력하세요 ***
+        // *** 여기에 아내분의 실제 Supabase 정보를 입력하세요 ***
         const SUPABASE_URL = 'https://dtchzbmcixjpuknmvtpu.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_lYU4mmp6DZmSlvkdVaC2HQ_FtDHpFJq';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// 이름 충돌을 피하기 위해 supabaseClient로 변경!
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        function createBalloons(colorType) {
+            const colors = colorType === '하얀색' 
+                ? ['#ffffff', '#f1f2f6', '#dfe4ea', '#f8f9fa'] 
+                : ['#ff4757', '#ff6b81', '#ff7f50', '#e84118']; 
+                
+            for(let i=0; i<15; i++) {
+                const b = document.createElement('div');
+                b.className = 'balloon';
+                b.style.left = Math.random() * 90 + 'vw';
+                b.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                if(colorType === '하얀색') b.style.border = '1px solid #dcdde1';
+                b.style.borderBottomColor = b.style.backgroundColor;
 
-function createBalloons(colorType) {
-    const colors = colorType === '하얀색' 
-        ? ['#ffffff', '#f1f2f6', '#dfe4ea', '#f8f9fa'] 
-        : ['#ff4757', '#ff6b81', '#ff7f50', '#e84118']; 
-        
-    for(let i=0; i<15; i++) {
-        const b = document.createElement('div');
-        b.className = 'balloon';
-        b.style.left = Math.random() * 90 + 'vw';
-        b.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-        
-        if(colorType === '하얀색') b.style.border = '1px solid #dcdde1';
-        b.style.borderBottomColor = b.style.backgroundColor;
-
-        b.style.animationDuration = (2.5 + Math.random() * 1.5) + 's';
-        b.style.animationDelay = (Math.random() * 0.5) + 's';
-        
-        document.body.appendChild(b);
-        setTimeout(() => b.remove(), 4500);
-    }
-}
-
-function showNotification(tx) {
-    const isIncrease = tx.amount > 0;
-    const amountAbs = Math.abs(tx.amount);
-    const colorIcon = tx.marble_type === '하얀색' ? '⚪ 하얀색' : '🔴 빨간색';
-    
-    let message = '';
-    
-    if (isIncrease) {
-        if (tx.reason) {
-            message = `<span class="font-bold text-indigo-700">'${tx.reason}'</span>(으)로 <br>${colorIcon} 구슬 <span class="font-bold text-lg">${amountAbs}개</span>를 획득했습니다! 🎉`;
-        } else {
-            message = `${colorIcon} 구슬 <span class="font-bold text-lg">${amountAbs}개</span>를 획득했습니다! 🎉`;
+                b.style.animationDuration = (2.5 + Math.random() * 1.5) + 's';
+                b.style.animationDelay = (Math.random() * 0.5) + 's';
+                
+                document.body.appendChild(b);
+                setTimeout(() => b.remove(), 4500);
+            }
         }
-        createBalloons(tx.marble_type);
-    } else {
-        if (tx.reason) {
-            message = `<span class="font-bold text-gray-700">'${tx.reason}'</span>(으)로 <br>${colorIcon} 구슬 <span class="font-bold">${amountAbs}개</span>가 감소했습니다.`;
-        } else {
-            message = `${colorIcon} 구슬 <span class="font-bold">${amountAbs}개</span>가 감소했습니다.`;
-        }
-    }
 
-    const toast = document.createElement('div');
-    toast.className = `toast-enter p-4 rounded-xl shadow-lg border-2 text-center leading-relaxed ${
-        isIncrease ? 'bg-green-50 border-green-400 text-green-800' : 'bg-red-50 border-red-300 text-red-700'
-    }`;
-    toast.innerHTML = message;
-
-    document.getElementById('toast-container').appendChild(toast);
-
-    setTimeout(() => {
-        toast.classList.remove('toast-enter');
-        toast.classList.add('toast-exit');
-        setTimeout(() => toast.remove(), 500);
-    }, 4000);
-}
-
-async function loadData() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const code = urlParams.get('code');
-
-    if (!code) {
-        showError();
-        return;
-    }
-
-    // supabase 대신 supabaseClient 사용
-    const { data: student, error: studentError } = await supabaseClient
-        .from('marble_students')
-        .select('*')
-        .eq('unique_code', code)
-        .single();
-
-    if (studentError || !student) {
-        showError();
-        return;
-    }
-
-    // supabase 대신 supabaseClient 사용
-    const { data: transactions, error: txError } = await supabaseClient
-        .from('marble_transactions')
-        .select('*')
-        .eq('student_id', student.id)
-        .order('created_at', { ascending: false });
-
-    if (transactions && transactions.length > 0) {
-        const latestTx = transactions[0]; 
-        const storageKey = 'last_seen_tx_' + student.id;
-        const lastSeenTxId = localStorage.getItem(storageKey);
-
-        if (lastSeenTxId && lastSeenTxId !== latestTx.id) {
-            showNotification(latestTx);
-        } 
-        localStorage.setItem(storageKey, latestTx.id);
-    }
-
-    document.getElementById('title').innerText = `${student.name}의 구슬 통장`;
-    document.getElementById('white_balance').innerText = student.white_balance;
-    document.getElementById('red_balance').innerText = student.red_balance;
-
-    const tbody = document.getElementById('history_list');
-    if (transactions && transactions.length > 0) {
-        transactions.forEach(tx => {
-            const date = new Date(tx.created_at).toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' });
-            const colorIcon = tx.marble_type === '하얀색' ? '⚪' : '🔴';
-            const sign = tx.amount > 0 ? '+' : '';
-            const amountColor = tx.amount > 0 ? 'text-blue-600' : 'text-red-500';
-            const reasonText = tx.reason ? tx.reason : '-';
+        function showNotification(tx) {
+            const isIncrease = tx.amount > 0;
+            const amountAbs = Math.abs(tx.amount);
+            const colorIcon = tx.marble_type === '하얀색' ? '⚪ 하얀색' : '🔴 빨간색';
             
-            const row = `
-                <tr class="hover:bg-gray-50 transition-colors duration-150">
-                    <td class="px-4 py-3 text-gray-500 font-medium whitespace-nowrap">${date}</td>
-                    <td class="px-4 py-3 text-gray-800 break-words">${reasonText}</td>
-                    <td class="px-4 py-3 text-right font-bold ${amountColor} whitespace-nowrap">
-                        ${colorIcon} ${sign}${tx.amount}
-                    </td>
-                </tr>
-            `;
-            tbody.innerHTML += row;
-        });
-    } else {
-        tbody.innerHTML = `<tr><td colspan="3" class="px-4 py-8 text-center text-gray-400">아직 거래 내역이 없습니다.</td></tr>`;
-    }
+            let message = '';
+            
+            if (isIncrease) {
+                if (tx.reason) {
+                    message = `<span class="font-bold text-indigo-700">'${tx.reason}'</span>(으)로 <br>${colorIcon} 구슬 <span class="font-bold text-lg">${amountAbs}개</span>가 지급되었습니다! 🎉`;
+                } else {
+                    message = `${colorIcon} 구슬 <span class="font-bold text-lg">${amountAbs}개</span>가 지급되었습니다! 🎉`;
+                }
+                createBalloons(tx.marble_type);
+            } else {
+                if (tx.reason) {
+                    message = `<span class="font-bold text-gray-700">'${tx.reason}'</span>(으)로 <br>${colorIcon} 구슬 <span class="font-bold">${amountAbs}개</span>가 감소했습니다.`;
+                } else {
+                    message = `${colorIcon} 구슬 <span class="font-bold">${amountAbs}개</span>가 감소했습니다.`;
+                }
+            }
 
-    document.getElementById('loading').classList.add('hidden');
-    document.getElementById('content').classList.remove('hidden');
-}
+            const toast = document.createElement('div');
+            // 모바일 화면 중앙 정렬을 위해 w-full 등 속성 보강
+            toast.className = `toast-enter w-full p-4 rounded-xl shadow-lg border-2 text-center leading-relaxed pointer-events-auto ${
+                isIncrease ? 'bg-green-50 border-green-400 text-green-800' : 'bg-red-50 border-red-300 text-red-700'
+            }`;
+            toast.innerHTML = message;
 
-function showError() {
-    document.getElementById('loading').classList.add('hidden');
-    document.getElementById('error').classList.remove('hidden');
-}
+            document.getElementById('toast-container').appendChild(toast);
 
-loadData();
+            setTimeout(() => {
+                toast.classList.remove('toast-enter');
+                toast.classList.add('toast-exit');
+                setTimeout(() => toast.remove(), 500);
+            }, 4000);
+        }
+
+        async function loadData() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const code = urlParams.get('code');
+
+            if (!code) {
+                showError();
+                return;
+            }
+
+            const { data: student, error: studentError } = await supabaseClient
+                .from('marble_students')
+                .select('*')
+                .eq('unique_code', code)
+                .single();
+
+            if (studentError || !student) {
+                showError();
+                return;
+            }
+
+            const { data: transactions, error: txError } = await supabaseClient
+                .from('marble_transactions')
+                .select('*')
+                .eq('student_id', student.id)
+                .order('created_at', { ascending: false });
+
+            if (transactions && transactions.length > 0) {
+                const latestTx = transactions[0]; 
+                const storageKey = 'last_seen_tx_' + student.id;
+                const lastSeenTxId = localStorage.getItem(storageKey);
+
+                if (lastSeenTxId && lastSeenTxId !== latestTx.id) {
+                    showNotification(latestTx);
+                } 
+                localStorage.setItem(storageKey, latestTx.id);
+            }
+
+            document.getElementById('title').innerText = `${student.name}의 구슬 통장`;
+            document.getElementById('white_balance').innerText = student.white_balance;
+            document.getElementById('red_balance').innerText = student.red_balance;
+
+            const tbody = document.getElementById('history_list');
+            if (transactions && transactions.length > 0) {
+                transactions.forEach(tx => {
+                    const date = new Date(tx.created_at).toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' });
+                    const colorIcon = tx.marble_type === '하얀색' ? '⚪' : '🔴';
+                    const sign = tx.amount > 0 ? '+' : '';
+                    const amountColor = tx.amount > 0 ? 'text-blue-600' : 'text-red-500';
+                    const reasonText = tx.reason ? tx.reason : '-';
+                    
+                    const row = `
+                        <tr class="hover:bg-gray-50 transition-colors duration-150">
+                            <td class="px-4 py-3 text-gray-500 font-medium whitespace-nowrap">${date}</td>
+                            <td class="px-4 py-3 text-gray-800 break-words">${reasonText}</td>
+                            <td class="px-4 py-3 text-right font-bold ${amountColor} whitespace-nowrap">
+                                ${colorIcon} ${sign}${tx.amount}
+                            </td>
+                        </tr>
+                    `;
+                    tbody.innerHTML += row;
+                });
+            } else {
+                tbody.innerHTML = `<tr><td colspan="3" class="px-4 py-8 text-center text-gray-400">아직 거래 내역이 없습니다.</td></tr>`;
+            }
+
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('content').classList.remove('hidden');
+        }
+
+        function showError() {
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('error').classList.remove('hidden');
+        }
+
+        loadData();
     </script>
 </body>
 </html>
