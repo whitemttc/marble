@@ -9,7 +9,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <style>
-        /* 풍선 애니메이션 CSS */
         .balloon {
             position: fixed;
             bottom: -100px;
@@ -45,7 +44,6 @@
             100% { transform: translateY(-110vh) rotate(-5deg); opacity: 0; }
         }
 
-        /* 알림창 애니메이션 (모바일 중앙 정렬 강화) */
         .toast-enter {
             animation: slideDown 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
         }
@@ -53,18 +51,18 @@
             animation: slideUp 0.5s ease-in forwards;
         }
         @keyframes slideDown {
-            0% { transform: translate(-50%, -100%); opacity: 0; }
-            100% { transform: translate(-50%, 0); opacity: 1; }
+            0% { transform: translateY(-100%); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
         }
         @keyframes slideUp {
-            0% { transform: translate(-50%, 0); opacity: 1; }
-            100% { transform: translate(-50%, -100%); opacity: 0; }
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-100%); opacity: 0; }
         }
     </style>
 </head>
 <body class="bg-gray-100 p-4 font-sans relative overflow-x-hidden">
 
-    <div id="toast-container" class="fixed top-5 left-1/2 transform -translate-x-1/2 z-50 w-[90%] max-w-sm flex flex-col items-center justify-center gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="fixed top-5 left-0 right-0 z-50 flex flex-col items-center w-full px-4 pointer-events-none gap-2"></div>
 
     <div class="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden md:max-w-2xl p-6 relative z-10 mt-10">
         <div id="loading" class="text-center text-gray-500 py-10">통장 정보를 불러오는 중...</div>
@@ -97,7 +95,7 @@
                         </tr>
                     </thead>
                     <tbody id="history_list" class="divide-y divide-gray-100">
-                        </tbody>
+                    </tbody>
                 </table>
             </div>
         </div>
@@ -158,9 +156,9 @@
             }
 
             const toast = document.createElement('div');
-            // 모바일 화면 중앙 정렬을 위해 w-full 등 속성 보강
-            toast.className = `toast-enter w-full p-4 rounded-xl shadow-lg border-2 text-center leading-relaxed pointer-events-auto ${
-                isIncrease ? 'bg-green-50 border-green-400 text-green-800' : 'bg-red-50 border-red-300 text-red-700'
+            // 💡 수정된 부분: max-w-[320px] 을 주어 모바일에서 너무 뚱뚱해지지 않으면서 완벽히 중앙에 오도록 처리
+            toast.className = `toast-enter w-full max-w-[320px] p-4 rounded-xl shadow-lg border-2 text-center leading-relaxed pointer-events-auto bg-white ${
+                isIncrease ? 'border-green-400 text-green-800' : 'border-red-300 text-red-700'
             }`;
             toast.innerHTML = message;
 
