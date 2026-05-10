@@ -1,6 +1,7 @@
 import streamlit as st
 from supabase import create_client, Client
 import pandas as pd
+import time
 
 # 1. 수파베이스 연결
 url = st.secrets["SUPABASE_URL"]
@@ -10,12 +11,13 @@ supabase: Client = create_client(url, key)
 st.set_page_config(page_title="구슬 은행 관리자", page_icon="🏦", layout="wide")
 st.title("🏦 구슬 통장 관리자 (교사용)")
 
-# 2. 학생 목록 가져오기 (테이블 이름 변경 반영)
-@st.cache_data(ttl=5) # 5초마다 갱신
+# 2. 학생 목록 가져오기
+# 캐시를 사용하지 않거나, 캐시 무효화를 적극적으로 하여 실시간 반영
 def get_students():
     res = supabase.table("marble_students").select("*").order("name").execute()
     return res.data
 
+# st.cache_data를 제거하여 항상 최신 데이터를 불러오도록 수정
 students = get_students()
 
 if not students:
@@ -46,6 +48,9 @@ with col2:
     amount = st.number_input("증감 개수 (+는 지급, -는 차감)", value=1, step=1)
     reason = st.text_input("내용 (예: 우수 질문, 지각 등)")
 
+# 처리 결과 메시지를 보여줄 빈 공간 (상단에 띄우기 위함)
+msg_placeholder = st.empty()
+
 if st.button("적용하기", type="primary"):
     if not reason:
         st.error("내용을 입력해주세요.")
@@ -58,13 +63,13 @@ if st.button("적용하기", type="primary"):
         else:
             new_red += amount
 
-        # 잔고 업데이트 (테이블 이름 변경 반영)
+        # 잔고 업데이트
         supabase.table("marble_students").update({
             "white_balance": new_white,
             "red_balance": new_red
         }).eq("id", selected_student['id']).execute()
 
-        # 내역 추가 (테이블 이름 변경 반영)
+        # 내역 추가
         supabase.table("marble_transactions").insert({
             "student_id": selected_student['id'],
             "marble_type": marble_db_val,
@@ -72,5 +77,10 @@ if st.button("적용하기", type="primary"):
             "reason": reason
         }).execute()
 
-        st.success(f"{selected_name} 학생에게 {marble_db_val} 구슬 {amount}개가 적용되었습니다!")
-        st.rerun() # 화면 새로고침
+        # 명확한 완료 메시지
+        action_word = "지급" if amount > 0 else "차감"
+        msg_placeholder.success(f"✅ {selected_name} 학생에게 {marble_db_val} 구슬 {abs(amount)}개 {action_word} 완료되었습니다!")
+        
+        # 메시지를 잠깐 보여주고 화면을 즉시 새로고침하여 표를 갱신
+        time.sleep(1.5)
+        st.rerun()
